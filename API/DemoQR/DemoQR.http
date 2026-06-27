@@ -1,0 +1,6 @@
+@DemoQR_HostAddress = http://localhost:5239
+
+GET {{DemoQR_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
