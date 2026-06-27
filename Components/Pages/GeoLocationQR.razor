@@ -1,0 +1,121 @@
+﻿@page "/geo-location"
+@rendermode InteractiveServer
+
+@using DemoQR.UI.Services
+@inject IQrApiClient QrApi
+
+<PageTitle>QR Google Maps</PageTitle>
+
+<PageHeader Title="QR Google Maps"
+            Description="Genera un código QR que abre una ubicación en Google Maps." />
+
+<div class="row g-4">
+
+    <div class="col-md-6">
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <label class="form-label">
+                    Latitud
+                </label>
+
+                <input class="form-control"
+                       type="number"
+                       step="any"
+                       @bind="Latitude" />
+
+                <label class="form-label mt-3">
+                    Longitud
+                </label>
+
+                <input class="form-control"
+                       type="number"
+                       step="any"
+                       @bind="Longitude" />
+
+                <label class="form-label mt-3">
+                    Nombre del lugar
+                </label>
+
+                <input class="form-control"
+                       @bind="LocationName"
+                       placeholder="Ángel de la Independencia" />
+
+                <button class="btn btn-primary mt-4"
+                        @onclick="GenerateAsync"
+                        disabled="@IsLoading">
+
+                    Generar QR
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <ErrorMessage Message="@Error" />
+
+        @if (IsLoading)
+        {
+            <LoadingSpinner />
+        }
+
+        <QrPreview ImageBase64="@QrImageBase64" />
+
+        <div class="mt-3">
+
+            <DownloadButton ImageBase64="@QrImageBase64"
+                            FileName="qr-google-maps.png" />
+
+        </div>
+
+    </div>
+
+</div>
+
+@code {
+
+    private double Latitude { get; set; } = 19.4270;
+
+    private double Longitude { get; set; } = -99.1677;
+
+    private string LocationName { get; set; } =
+        "Ángel de la Independencia";
+
+    private string? QrImageBase64;
+
+    private string? Error;
+
+    private bool IsLoading;
+
+    private async Task GenerateAsync()
+    {
+        try
+        {
+            Error = null;
+
+            IsLoading = true;
+
+            QrImageBase64 =
+                await QrApi.GenerateFromGeoLocationAsync(
+                    Latitude,
+                    Longitude,
+                    LocationName);
+        }
+        catch (Exception ex)
+        {
+            Error = ex.Message;
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+}

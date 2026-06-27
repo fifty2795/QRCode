@@ -1,0 +1,16 @@
+﻿<div class="mb-4">
+    <h1 class="fw-bold">@Title</h1>
+
+    @if (!string.IsNullOrWhiteSpace(Description))
+    {
+        <p class="text-muted">@Description</p>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Description { get; set; }
+}

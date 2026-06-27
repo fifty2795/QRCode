@@ -1,0 +1,19 @@
+﻿@if (!string.IsNullOrWhiteSpace(ImageBase64))
+{
+    <a class="btn btn-success"
+       href="@DownloadSource"
+       download="@FileName">
+        Descargar QR
+    </a>
+}
+
+@code {
+    [Parameter]
+    public string? ImageBase64 { get; set; }
+
+    [Parameter]
+    public string FileName { get; set; } = "codigo-qr.png";
+
+    private string DownloadSource =>
+        $"data:image/png;base64,{ImageBase64}";
+}

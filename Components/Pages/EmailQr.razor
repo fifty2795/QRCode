@@ -1,0 +1,78 @@
+﻿@page "/email"
+@rendermode InteractiveServer
+
+@using DemoQR.UI.Services
+@inject IQrApiClient QrApi
+
+<PageTitle>QR de Email</PageTitle>
+
+<PageHeader Title="QR de Email"
+            Description="Genera un código QR a partir de un email." />
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                <label class="form-label">Correo destino</label>
+                <input class="form-control" @bind="To" />
+
+                <label class="form-label mt-3">Asunto</label>
+                <input class="form-control" @bind="Subject" />
+
+                <label class="form-label mt-3">Mensaje</label>
+                <textarea class="form-control" rows="4" @bind="Body"></textarea>
+
+                <button class="btn btn-primary mt-3"
+                        @onclick="GenerateAsync"
+                        disabled="@IsLoading">
+                    Generar QR
+                </button>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <ErrorMessage Message="@Error" />
+
+        @if (IsLoading)
+        {
+            <LoadingSpinner />
+        }
+
+        <QrPreview ImageBase64="@QrImageBase64" />
+
+        <div class="mt-3">
+            <DownloadButton ImageBase64="@QrImageBase64"
+                            FileName="qr-email.png" />
+        </div>
+    </div>
+</div>
+
+@code {
+    private string To { get; set; } = string.Empty;
+    private string Subject { get; set; } = string.Empty;
+    private string Body { get; set; } = string.Empty;
+    private string? QrImageBase64 { get; set; }
+    private string? Error { get; set; }
+    private bool IsLoading { get; set; }
+
+    private async Task GenerateAsync()
+    {
+        try
+        {
+            Error = null;
+            IsLoading = true;
+            QrImageBase64 = await QrApi.GenerateFromEmailAsync(To, Subject, Body);
+        }
+        catch
+        {
+            Error = "No se pudo generar el código QR.";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+}

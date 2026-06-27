@@ -1,0 +1,23 @@
+﻿@if (!string.IsNullOrWhiteSpace(ImageBase64))
+{
+    <div class="card shadow-sm">
+        <div class="card-header fw-semibold">
+            Vista previa
+        </div>
+
+        <div class="card-body text-center">
+            <img src="@ImageSource"
+                 alt="Código QR generado"
+                 class="img-fluid"
+                 style="max-width: 280px;" />
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string? ImageBase64 { get; set; }
+
+    private string ImageSource =>
+        $"data:image/png;base64,{ImageBase64}";
+}

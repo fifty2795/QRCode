@@ -1,0 +1,32 @@
+﻿<button type="button"
+        class="btn btn-outline-secondary"
+        @onclick="CopyAsync"
+        disabled="@string.IsNullOrWhiteSpace(Text)">
+    @ButtonText
+</button>
+
+@code {
+    [Inject]
+    private IJSRuntime JsRuntime { get; set; } = default!;
+
+    [Parameter]
+    public string? Text { get; set; }
+
+    private string ButtonText { get; set; } = "Copiar";
+
+    private async Task CopyAsync()
+    {
+        if (string.IsNullOrWhiteSpace(Text))
+            return;
+
+        await JsRuntime.InvokeVoidAsync(
+            "navigator.clipboard.writeText",
+            Text);
+
+        ButtonText = "Copiado";
+
+        await Task.Delay(1500);
+
+        ButtonText = "Copiar";
+    }
+}
